@@ -29,6 +29,15 @@ describe("reserved keyword matcher (engine parity)", () => {
 		expect(runsOf("`ulw` then ulw loop")).toEqual(["ulw loop"]);
 	});
 
+	// senpi#3165: one-pass fence masking keeps every fence, its closing rule and the text between them.
+	it("masks every fenced block of a many-fence buffer and paints the text between them", () => {
+		const block = "```ts\nulw inside\n```\nthen ulw loop\n~~~~\nmulw\n~~~\nstill fenced ulw\n~~~~\n";
+		const text = block.repeat(50);
+		expect(runsOf(text)).toEqual(Array(50).fill("ulw loop"));
+		expect(runsOf(`${text}\`\`\`\nulw in an unclosed fence\n`)).toEqual(Array(50).fill("ulw loop"));
+		expect(runsOf("```\nulw\n```\nulw\n```\nulw\n```\nmulw")).toEqual(["ulw", "mulw"]);
+	});
+
 	it("paints nothing the engine would not arm: identifiers, paths, URLs, quotes, relays and prohibitions", () => {
 		for (const text of [
 			"https://x.com/ulw-research",
