@@ -65,21 +65,31 @@ function maskRegion(region: string): string {
 	return region.replace(/[^\r\n]/g, "\0");
 }
 
-/** Quoted, injected, relayed and negated regions are masked (offsets kept) before matching. */
-function maskQuotedRegions(text: string): string {
-	if (RELAY_HEADER.test(text)) return maskRegion(text);
-	let visible = text.replace(INJECTED_BLOCK, maskRegion);
+/**
+ * Fenced blocks are masked in one pass: the text is scanned, never rebuilt per fence, so a
+ * buffer with many fences costs O(length) rather than O(fences x length) (senpi#3165).
+ */
+function maskFencedBlocks(text: string): string {
 	const fenceStart = /^ {0,3}(`{3,}|~{3,})[^\n]*(?:\n|$)/gm;
-	for (let opening = fenceStart.exec(visible); opening !== null; opening = fenceStart.exec(visible)) {
+	let masked = "";
+	let copied = 0;
+	for (let opening = fenceStart.exec(text); opening !== null; opening = fenceStart.exec(text)) {
 		const fence = opening[1] ?? "```";
 		const fenceEnd = new RegExp(`^ {0,3}${fence[0]}{${fence.length},}[ \\t]*\\r?$`, "gm");
 		fenceEnd.lastIndex = fenceStart.lastIndex;
-		const closing = fenceEnd.exec(visible);
-		const end = closing === null ? visible.length : fenceEnd.lastIndex;
-		visible = visible.slice(0, opening.index) + maskRegion(visible.slice(opening.index, end)) + visible.slice(end);
+		const closing = fenceEnd.exec(text);
+		const end = closing === null ? text.length : fenceEnd.lastIndex;
+		masked += text.slice(copied, opening.index) + maskRegion(text.slice(opening.index, end));
+		copied = end;
 		fenceStart.lastIndex = end;
 	}
-	return visible
+	return masked + text.slice(copied);
+}
+
+/** Quoted, injected, relayed and negated regions are masked (offsets kept) before matching. */
+function maskQuotedRegions(text: string): string {
+	if (RELAY_HEADER.test(text)) return maskRegion(text);
+	return maskFencedBlocks(text.replace(INJECTED_BLOCK, maskRegion))
 		.replace(INLINE_CODE, maskRegion)
 		.replace(BLOCK_QUOTE_LINE, maskRegion)
 		.replace(DOUBLE_QUOTED, maskRegion)
