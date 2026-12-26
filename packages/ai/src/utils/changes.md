@@ -1,3 +1,57 @@
+## 2026-11-30 - Preserve the Chat Completions Google signature in assistant frames
+
+### What changed
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: keep the separate signature in tool start and end frames and apply the authoritative end value during recovery.
+
+### Why
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: restoring a tool call from progress frames must not lose the signature, including when it arrived late.
+
+### Why an extension could not handle it
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: the frame codec controls which tool-call fields survive recovery.
+
+### Expected merge conflict zones
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: tool-call frame encoding and reduction.
+
+## 2026-11-25 - Gemini MALFORMED_RESPONSE is retried (senpi#7437, senpi#7436)
+
+### What changed
+
+- `packages/ai/src/utils/retry.ts`: `Provider stopped with: MALFORMED_RESPONSE` is added to the retryable provider error patterns. `Provider stopped with: MALFORMED_FUNCTION_CALL` stays non-retryable.
+
+### Why
+
+- senpi#7436. `MALFORMED_RESPONSE` is an intermittent server-side failure; the same request usually succeeds on the next attempt, and in observed cases the message carries no content. The text only comes from the two Google adapters, so the pattern does not widen the classifier for other providers.
+
+### Why an extension could not handle it
+
+- The classifier is a module-level pattern list used by the agent loop and the turn retry; no extension hook can contribute patterns to it.
+
+### Expected merge conflict zones
+
+- LOW: one added entry next to `Credential store is busy: lock` in `RETRYABLE_PROVIDER_ERROR_PATTERN`.
+
+## 2026-12-25 - Retained usage is told from new usage by order (senpi#9666)
+
+### What changed
+
+- `packages/ai/src/utils/estimate.ts`: after a summary with `retainedAnswers`, `estimateContextTokens` passes that many usage-reporting answers and ignores the times of the retained part. `reportsContextUsage` names what counts as such an answer.
+
+### Why
+
+- The clock can move back between a retained answer and the summary. Its usage from before the compaction then looked current, and the request was refused as too large.
+
+### Why an extension could not handle it
+
+- The estimate runs inside the provider layer, before the request.
+
+### Expected merge conflict zones
+
+- LOW: `getLastAssistantUsageInfo` in `estimate.ts`.
+
 ## 2026-12-22 - Claude 5.6 sampling, forced tool choice and retry rules (senpi#9393)
 
 ### What changed
