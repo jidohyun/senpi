@@ -1,3 +1,25 @@
+## 2026-11-30 - OpenAI completions replays Google tool-call signatures
+
+### What changed
+
+- `packages/ai/src/api/openai-completions.ts`: capture and replay `extra_content.google.thought_signature` separately from legacy signatures and encrypted reasoning details.
+- `packages/ai/src/api/transform-messages.ts`: strip the new signature outside same-model Chat Completions replay.
+
+### Why
+
+- `packages/ai/src/api/openai-completions.ts`: Google-backed gateways can require the exact signature field they sent when continuing after a tool result.
+- `packages/ai/src/api/transform-messages.ts`: provider replay state must not carry over to another model or API.
+
+### Why an extension could not handle it
+
+- `packages/ai/src/api/openai-completions.ts`: the adapter owns both the incoming tool-call deltas and the outgoing tool-call serialization.
+- `packages/ai/src/api/transform-messages.ts`: this shared transform owns cross-model replay isolation.
+
+### Expected merge conflict zones
+
+- `packages/ai/src/api/openai-completions.ts`: tool-call delta capture and same-model signature replay.
+- `packages/ai/src/api/transform-messages.ts`: signature removal when normalizing tool calls.
+
 ## 2026-11-25 - Gemini MALFORMED_RESPONSE is an error stop, not an unhandled one (senpi#7437, senpi#7436)
 
 ### What changed

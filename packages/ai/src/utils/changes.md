@@ -1,3 +1,21 @@
+## 2026-11-30 - Preserve the Chat Completions Google signature in assistant frames
+
+### What changed
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: keep the separate signature in tool start and end frames and apply the authoritative end value during recovery.
+
+### Why
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: restoring a tool call from progress frames must not lose the signature, including when it arrived late.
+
+### Why an extension could not handle it
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: the frame codec controls which tool-call fields survive recovery.
+
+### Expected merge conflict zones
+
+- `packages/ai/src/utils/assistant-message-frame.ts`: tool-call frame encoding and reduction.
+
 ## 2026-11-25 - Gemini MALFORMED_RESPONSE is retried (senpi#7437, senpi#7436)
 
 ### What changed

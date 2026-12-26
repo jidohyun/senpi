@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2026.12.26-8] - 2026-12-26
 
 ### Breaking Changes
 
@@ -8,7 +8,18 @@
 
 ### Changed
 
+- Each tool call takes less CPU: the list of all tools, the names a call may use and the search catalog are derived once per tool registry. The entries `pi.getAllTools()` returns are now read-only. ([#9720](https://github.com/code-yeongyu/senpi/pull/9720))
+- An answer that streams with ordinary code blocks takes less CPU per frame: it is parsed for Mermaid diagrams only when it has a Mermaid fence. ([#9721](https://github.com/code-yeongyu/senpi/pull/9721))
+- An idle session on Linux no longer reads every process on the machine once a second. ([#9723](https://github.com/code-yeongyu/senpi/pull/9723))
+
 ### Fixed
+
+- `/mcp test`, the MCP exposure status, the tools menu and `senpi mcp list` read tool lists whose `outputSchema` uses type arrays or a bare `oneOf`, as GitHub's remote MCP server sends them, instead of failing ([#6408](https://github.com/code-yeongyu/senpi/pull/6408))
+- Streamed answers from a fast model no longer fall seconds behind: the reveal pacing now measures how fast text arrives, so it stays at its 140 ms reserve instead of a ceiling of 690 characters a second. ([#9722](https://github.com/code-yeongyu/senpi/pull/9722))
+- On Windows without the native terminal module, stopping a command or quitting senpi ends every program that the command started ([#9809](https://github.com/code-yeongyu/senpi/pull/9809))
+- An MCP tool call is no longer refused after another session renewed the same sign-in, for servers whose token responses name no scope, such as Cloudflare Access. A sign-in from an earlier version has to be made once more ([#9811](https://github.com/code-yeongyu/senpi/pull/9811))
+- An MCP tool call that senpi refuses reaches the model as an error, not as a normal result ([#9811](https://github.com/code-yeongyu/senpi/pull/9811))
+- In a container without an init, starting the background host right after stopping it is no longer refused with `host_stopping` ([#9818](https://github.com/code-yeongyu/senpi/pull/9818))
 
 ### Removed
 

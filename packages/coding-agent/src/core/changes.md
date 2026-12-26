@@ -1,3 +1,21 @@
+## 2026-12-25 - Facts about the tool registry are derived once per registry (senpi#9706)
+
+### What changed
+
+- `packages/coding-agent/src/core/agent-session.ts`: `getAllTools()` and the callable tool names read one projection that is kept with the registry's map and ends with it. The entries are frozen, because callers share them.
+
+### Why
+
+- The list of all tools and the names a call may use were rebuilt several times per tool call from a registry that had not changed.
+
+### Why an extension could not handle it
+
+- The registry and the resolution of a call's tool name belong to the session.
+
+### Expected merge conflict zones
+
+- LOW: `getAllTools()` and `_callableToolNames()`.
+
 ## 2026-12-25 - The Chrome cleanup tells "no process left" from "could not ask Windows" (senpi#9446)
 
 ### What changed

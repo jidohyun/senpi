@@ -1,3 +1,21 @@
+## 2026-12-26 - A host that ended is gone before anybody collects it (senpi#9813)
+
+### What changed
+
+- `host-ensure-stop.ts`: `resolvePidFileOwnership` uses `processIsRunning`, which knows processes that ended and are not collected yet.
+
+### Why
+
+- In a container without an init nobody collects a dead host for a while. It counted as unknown, and the next start was refused with `host_stopping`.
+
+### Why an extension could not handle it
+
+- The decision belongs to starting and stopping the RPC host.
+
+### Expected merge conflict zones
+
+- LOW: `resolvePidFileOwnership`.
+
 ## 2026-12-26 - A connected client can ask for `move_session` `copy` (senpi#9805)
 
 ### What changed

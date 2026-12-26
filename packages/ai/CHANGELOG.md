@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2026.12.26-8] - 2026-12-26
 
 ### Breaking Changes
 
@@ -9,6 +9,9 @@
 ### Changed
 
 ### Fixed
+
+- Expose GPT-6.2 Astra Ultrafast in the built-in ChatGPT Subscription catalog; OpenAI offers it on Pro $500 and in eligible Enterprise and Edu workspaces ([#7505](https://github.com/code-yeongyu/senpi/pull/7505)).
+- Preserve Gemini thought signatures when continuing a tool call through an OpenAI-compatible gateway without changing legacy tool signatures or encrypted reasoning replay ([#7893](https://github.com/code-yeongyu/senpi/pull/7893)).
 
 ### Removed
 

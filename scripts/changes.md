@@ -1,3 +1,40 @@
+## 2026-12-26 - A model check gets 300 seconds and its failure is named
+
+### What changed
+
+- `scripts/ci/review-evidence.mjs`: 300 instead of 120 seconds per model, `--model-time-limit-ms` for the test, and one log line with the reason per failed model.
+
+### Why
+
+- `shell-resolve` grew with #9803 and ran into the limit on slow machines. The log didn't say which model or why.
+
+### Why an extension could not handle it
+
+- This is repository CI.
+
+### Expected merge conflict zones
+
+- LOW: `runSingleTlaModelViaNode` and the end of `main`.
+
+## 2026-12-26 - The TLA fault script checks the Windows job models (senpi#9474, senpi#9480)
+
+### What changed
+
+- `scripts/check-tla-mutations.mjs`: faults for `windows-job-start`, `windows-session-quit` and the extended `windows-stop-report`.
+- `scripts/realm-census.json`: two module values of `packages/pty`, a constant list and the helpers that failed to start.
+
+### Why
+
+- The script refuses a model without faults.
+
+### Why an extension could not handle it
+
+- These are repository validation files.
+
+### Expected merge conflict zones
+
+- NONE: the files are fork-only.
+
 ## 2026-12-26 - Two TLA models get a fault for each rule (senpi#9421)
 
 ### What changed
