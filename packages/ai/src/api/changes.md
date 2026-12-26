@@ -1,3 +1,22 @@
+## 2026-12-26 - A failed Responses reply keeps its reported usage (senpi#7686)
+
+### What changed
+
+- `openai-responses-shared.ts`: `recordResponsesUsage` holds the usage and cost step of a finished response; `response.failed` uses it too.
+- `openai-codex-responses.ts`: the same for Codex; `codexPricing` gives both calls one set of pricing rules.
+
+### Why
+
+- The backend reports what a failed reply used, and it was saved as zero.
+
+### Why an extension could not handle it
+
+- The event is consumed inside the provider.
+
+### Expected merge conflict zones
+
+- MEDIUM: `finalizeResponse` in `processResponsesStream`; LOW: `mapCodexEvents`.
+
 ## 2026-11-30 - OpenAI completions replays Google tool-call signatures
 
 ### What changed

@@ -1,3 +1,57 @@
+## 2026-12-25 - Two copies of one prompt are not reported as a conflict (senpi#7438)
+
+### What changed
+
+- `packages/coding-agent/src/core/resource-loader.ts`: `dedupePrompts` drops a same-named prompt without a collision diagnostic when everything but its location equals the one already loaded. Prompts that differ in their text, description or argument settings are reported as before.
+
+### Why
+
+- Tools that support several agents write one command into `.senpi/prompts` and `.pi/prompts`. The files are copies, so either one behaves the same, but every start showed a "Prompt conflicts" notice for each of them.
+
+### Why an extension could not handle it
+
+- The loader removes same-named prompts and records the diagnostic before extensions see the result.
+
+### Expected merge conflict zones
+
+- LOW: the `existing` branch of `dedupePrompts` in `packages/coding-agent/src/core/resource-loader.ts`.
+
+## 2026-12-25 - A host is handed over to the identical build, whatever its version says (senpi#7646)
+
+### What changed
+
+- `packages/coding-agent/src/core/engine-build-identity.ts`: `comparableEngines` accepts two copies of one build, with the same version text and ordinal, so `compareEngineOrdinal` answers equal and `olderEngineDetail` does not refuse them. An `ensure` that meets the same omo release on a host whose install was removed now replaces that host, as it already did for CalVer builds. Two different builds with an ordinal outside senpi CalVer are still never ordered (senpi#7040).
+
+### Why
+
+- An omo release advertises its omo version (`5.1.84`, `[5,1,84,0,0]`). `host handoff` from the very build the host runs was refused `older_engine`, so restarting a host on the same build took `--allow-downgrade`.
+
+### Why an extension could not handle it
+
+- The host and the `senpi host` command order the two engines before any session or extension exists.
+
+### Expected merge conflict zones
+
+- LOW: `comparableEngines` in `packages/coding-agent/src/core/engine-build-identity.ts`.
+
+## 2026-11-19 - Retained subscription windows keep their own report time (#6970)
+
+### What changed
+
+- `packages/coding-agent/src/core/subscription-limits/limit-store.ts`: keep the report time of a usage window in the optional `windowReportedAt` when it differs from the record's `reportedAt`, while partial provider events merge into an account record.
+
+### Why
+
+- A five-hour-only SDK event updates the account record but does not refresh a retained weekly reading. Consumers can now distinguish those ages instead of treating the whole merged record as newly reported.
+
+### Why an extension could not handle it
+
+- The shared subscription-limit store owns partial response merging and isolate mirroring before extensions or account-selection policy read the snapshot.
+
+### Expected merge conflict zones
+
+- LOW: the optional public freshness metadata and the merge/mirror helpers in `SubscriptionLimitStore`.
+
 ## 2026-12-25 - Facts about the tool registry are derived once per registry (senpi#9706)
 
 ### What changed

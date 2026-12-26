@@ -1,14 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## [2026.12.26-9] - 2026-12-26
 
 ### Breaking Changes
 
 ### Added
 
+- New Claude sessions can opt into `anthropicSubscriptionProvider.weeklyResetTieBreak` to prefer similarly used, freshly reported weekly allowance that resets within 24 hours, without moving pinned or resident sessions ([#6970](https://github.com/code-yeongyu/senpi/pull/6970))
+
 ### Changed
 
 ### Fixed
+
+- `senpi host handoff` hands a host over to the identical build when its version is not senpi CalVer, such as an omo release, instead of refusing it as `older_engine` ([#7646](https://github.com/code-yeongyu/senpi/issues/7646))
+- Starting in a project that keeps identical copies of a prompt in the config folder and in `.pi/prompts` no longer shows a "Prompt conflicts" notice ([#7438](https://github.com/code-yeongyu/senpi/issues/7438))
+- A tool that reads `rpc/keys` while an RPC host starts no longer finds an empty or partly written key record ([#7739](https://github.com/code-yeongyu/senpi/issues/7739))
+- A reply that OpenAI or ChatGPT ends with an error keeps the token usage and cost it reported ([#9824](https://github.com/code-yeongyu/senpi/pull/9824))
 
 ### Removed
 

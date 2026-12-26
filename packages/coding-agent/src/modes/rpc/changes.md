@@ -1,3 +1,22 @@
+## 2026-12-25 - A launch's key record appears in `rpc/keys` complete or not at all (senpi#7739)
+
+### What changed
+
+- `packages/coding-agent/src/modes/rpc/rpc-public-key.ts`: `RpcPublicEndpoint.publish()` writes and syncs the record as `.<launch id>.<pid>.tmp` and gives it its name with `link()`, which still never replaces an existing file. A file system without hard links gets the record created in place, as `ensureEndpointIdentity` does for `endpoint.json`. A dispose during the publication leaves no record. `gcRpcPublicKeys` removes a temporary file whose writer is not running.
+- `packages/coding-agent/src/modes/rpc/socket-transport.ts`: `syncDirectory` is exported for it.
+
+### Why
+
+- The record was created under its final name and filled afterwards, with a process lookup in between, so a reader that listed the directory could find it empty. A host-side access step refused such a record as not JSON, and its gateway could not reach the engine for about a minute.
+
+### Why an extension could not handle it
+
+- The host publishes the record before it answers any connection, before a session or extension exists.
+
+### Expected merge conflict zones
+
+- LOW: `RpcPublicEndpoint` and `gcRpcPublicKeys` in `packages/coding-agent/src/modes/rpc/rpc-public-key.ts`.
+
 ## 2026-12-26 - A host that ended is gone before anybody collects it (senpi#9813)
 
 ### What changed
