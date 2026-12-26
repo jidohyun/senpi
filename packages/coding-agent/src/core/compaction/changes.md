@@ -1,3 +1,58 @@
+## 2026-12-25 - One rule decides whether a usage is trusted (senpi#9702)
+
+### What changed
+
+- `packages/coding-agent/src/core/compaction/compaction.ts`: `trustedUsageIndex()` finds the last usage that no later compaction or context edit has made stale. `estimateProjectedContextTokens()` uses it instead of its own copy of the rule.
+
+### Why
+
+- The rule existed here and in the session, and the session needs its answer before it unpacks any text.
+
+### Why an extension could not handle it
+
+- Token estimates belong to core compaction.
+
+### Expected merge conflict zones
+
+- MEDIUM: the start of `estimateProjectedContextTokens()`.
+
+## 2026-12-26 - A context's size in the unit of the keep budget (senpi#9737)
+
+### What changed
+
+- `compaction.ts`: `contextKeepBudgetTokens` gives a context's size in the estimate that the cut uses.
+
+### Why
+
+- A held model switch compared two different estimates, so a dense transcript looked too small to compact.
+
+### Why an extension could not handle it
+
+- The cut and its estimate are the session's own.
+
+### Expected merge conflict zones
+
+- LOW: next to `keepBudgetTokens`.
+
+## 2026-12-23 - A failed summary carries the provider's own message
+
+### What changed
+
+- `packages/coding-agent/src/core/compaction/compaction.ts`, `packages/coding-agent/src/core/compaction/compaction-execution.ts`: the error of a failed summary has the provider's message as its `cause`.
+- `packages/coding-agent/src/core/compaction/branch-summarization.ts`: `BranchSummaryResult.providerError` holds it.
+
+### Why
+
+- The error text starts with a label such as "Summarization failed:", which hides the status from the rule that decides whether a session may change models.
+
+### Why an extension could not handle it
+
+- The summaries are requested below the extension API.
+
+### Expected merge conflict zones
+
+- LOW: the two `getSummarizationFailure` call sites and `BranchSummaryResult`.
+
 ## 2026-12-22 - A refused cache-friendly summary continues as text (senpi#9482)
 
 ### What changed

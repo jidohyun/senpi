@@ -590,6 +590,8 @@ export interface ToolCall {
 	/** Error explaining why an incomplete tool call could not be recovered. */
 	errorMessage?: string;
 	thoughtSignature?: string; // Google-specific: opaque signature for reusing thought context
+	/** Opaque `extra_content.google.thought_signature` from OpenAI Chat Completions. */
+	openAICompletionsGoogleThoughtSignature?: string;
 	/** OpenAI Responses namespace for calls to dynamically loaded or namespaced tools. */
 	namespace?: string;
 }
@@ -780,6 +782,11 @@ export interface UserMessage {
 	details?: Record<string, unknown>;
 	/** Request-only hint for adapters with explicit prompt-cache breakpoints. */
 	promptCacheBreakpoint?: true;
+	/**
+	 * Set on a compaction summary: how many of the usage-reporting answers after it are older than it.
+	 * Request-only hint for context estimation, which cannot tell this from times once the clock moved back.
+	 */
+	retainedAnswers?: number;
 }
 
 /** A durable Responses configuration change projected into the message stream. */
@@ -1547,6 +1554,8 @@ export interface BaseModel<TApi extends string> {
 	inputLimits?: ModelInputLimits;
 	cost: ModelCost;
 	headers?: Record<string, string>;
+	/** Release date from models.dev, verbatim (for example "2026-10-07"). Absent when the source has none. */
+	releaseDate?: string;
 }
 
 export interface ImagesModelCost extends ModelCost {

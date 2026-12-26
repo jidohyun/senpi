@@ -11,6 +11,7 @@ import type {
 	UserMessage,
 } from "@earendil-works/pi-ai";
 import { getCurrentSystemMessage, normalizeProviderId } from "@earendil-works/pi-ai";
+import { reportsContextUsage } from "@earendil-works/pi-ai/utils/estimate";
 import { beginDeliveryPhase } from "./delivery-timing.ts";
 import { SESSION_CONTROL_DELIVERY_TYPE } from "./extensions/session-control-types.ts";
 import { randomBytes, randomUUID } from "crypto";
@@ -66,6 +67,7 @@ import {
 	readForkSource,
 	terminateFinalSessionLine,
 } from "./session-entry-file.ts";
+import { removeSessionArtifacts } from "./session-artifacts.ts";
 import { SessionBodyReader } from "./session-body-reader.ts";
 import { findSessionBrief, type SessionBrief } from "./session-brief.ts";
 import { EntryIdSet } from "./session-entry-id-set.ts";
@@ -569,6 +571,7 @@ export type ReadonlySessionManager = Pick<
 	| "getUsageTotals"
 	| "getLeafId"
 	| "getLeafEntry"
+	| "isOnBranch"
 	| "getEntry"
 	| "getLabel"
 	| "getBranch"
@@ -984,6 +987,22 @@ function projectContextEntry(entry: SessionEntry, edit: ContextEditEntry | undef
 	});
 }
 
+/**
+ * Tell the summary how many retained answers follow it. Only the record order knows: the clock may have moved
+ * back between a retained answer and the summary.
+ */
+function annotateRetainedAnswers(projectedEntries: ProjectedSessionEntry[], path: SessionEntry[]): void {
+	const head = projectedEntries[0];
+	if (head?.sourceEntry.type !== "compaction") return;
+	const recordedAfter = path.length - path.indexOf(head.sourceEntry) - 1;
+	const retained = projectedEntries
+		.slice(1, projectedEntries.length - recordedAfter)
+		.flatMap((entry) => entry.messages);
+	for (const message of head.messages) {
+		if (message.role === "compactionSummary") message.retainedAnswers = retained.filter(reportsContextUsage).length;
+	}
+}
+
 /** One pass over the path: the projection plus the fork's full context settings. */
 function projectSession(
 	entries: SessionEntry[],
@@ -1040,6 +1059,7 @@ function projectSession(
 			entry.messages = entry.messages.filter((_, offset) => !refused.has(firstIndex + offset));
 		}
 	}
+	annotateRetainedAnswers(projectedEntries, path);
 	return {
 		projection: {
 			entries: projectedEntries,
@@ -2235,6 +2255,7 @@ export class SessionManager {
 		this.ownedHeaderFile = undefined;
 		this.flushed = false;
 		this.transcriptFile.reset();
+		await removeSessionArtifacts(sessionFile);
 		return true;
 	}
 
@@ -3307,6 +3328,11 @@ export class SessionManager {
 	 */
 	getBranchStructure(): SessionEntry[] {
 		return this._structuralBranch();
+	}
+
+	/** Whether the entry is on the path from the current leaf to the root. Reads no body (senpi#9701). */
+	isOnBranch(entryId: string): boolean {
+		return this.hasBranchEntry((entry) => entry.id === entryId);
 	}
 
 	/** The leaf entry with its bodies, read from the session file (senpi#3968). */
