@@ -82,7 +82,7 @@ function switchModel(
 
 export async function runSetModel(ctx: EffectCommandContext, command: Command<"set_model">): Promise<RpcResponse> {
 	const { effectId, provider, modelId, settingsRevision, expectedDurableSessionId, id } = command;
-	if (settingsRevision !== undefined || expectedDurableSessionId !== undefined) {
+	if (settingsRevision !== undefined) {
 		if (
 			command.scope !== "session" ||
 			!validModelApplyId(effectId) ||
@@ -108,7 +108,7 @@ export async function runSetModel(ctx: EffectCommandContext, command: Command<"s
 				if (delivery && ctx.session.sessionId !== expectedDurableSessionId) return mismatch(id);
 				if ("replay" in begun)
 					return respond(id, { command: "set_model", data: effectAnswer(begun.replay, ctx.sessionId, true) });
-				if (delivery) ledger?.waitingModel?.();
+				if (delivery) ledger?.waitingModel?.cancel();
 			}
 			if (delivery && (ctx.session.isStreaming || ctx.session.isCompacting)) return delivery.defer();
 			const registry = ctx.session.modelRegistry;
